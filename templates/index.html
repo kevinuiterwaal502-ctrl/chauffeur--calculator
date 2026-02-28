@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chauffeur Uren & KM Calculator</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="container">
+    <h1>Uren & Kilometer Calculator</h1>
+    <p class="muted">Vul je dienst in. Eindtijd mag over middernacht.</p>
+
+    {% if error %}
+      <div class="card error">{{ error }}</div>
+    {% endif %}
+
+    <form method="post" class="card">
+      <div class="grid">
+        <label>
+          Starttijd (HH:MM)
+          <input name="start_time" type="time" required />
+        </label>
+
+        <label>
+          Eindtijd (HH:MM)
+          <input name="end_time" type="time" required />
+        </label>
+
+        <label>
+          Pauze (minuten)
+          <input name="break_minutes" type="number" min="0" step="1" value="0" />
+        </label>
+
+        <label>
+          Kilometers
+          <input name="kilometers" type="number" min="0" step="0.1" value="0" />
+        </label>
+
+        <label>
+          KM-vergoeding (€ per km)
+          <input name="km_rate" type="number" min="0" step="0.01" value="0.23" />
+        </label>
+
+        <label>
+          Uurloon (€) <span class="muted">(optioneel)</span>
+          <input name="hourly_rate" type="number" min="0" step="0.01" placeholder="bijv. 18.50" />
+        </label>
+
+        <label>
+          Toeslag (%) <span class="muted">(optioneel)</span>
+          <input name="surcharge_pct" type="number" min="0" step="0.1" placeholder="bijv. 20" />
+        </label>
+      </div>
+
+      <button type="submit">Bereken</button>
+    </form>
+
+    {% if result %}
+      <div class="card">
+        <h2>Resultaat</h2>
+        <ul>
+          <li>Totale tijd: <strong>{{ result.total_minutes }}</strong> min</li>
+          <li>Netto tijd: <strong>{{ result.net_minutes }}</strong> min (= <strong>{{ "%.2f"|format(result.net_hours) }}</strong> uur)</li>
+          <li>Kilometervergoeding: <strong>€ {{ "%.2f"|format(result.km_amount) }}</strong></li>
+        </ul>
+
+        {% if result.hours_amount is not none %}
+          <ul>
+            <li>Urenbedrag: <strong>€ {{ "%.2f"|format(result.hours_amount) }}</strong></li>
+            <li>Toeslag: <strong>€ {{ "%.2f"|format(result.surcharge_amount or 0) }}</strong></li>
+            <li>Totaal: <strong>€ {{ "%.2f"|format(result.total_amount) }}</strong></li>
+          </ul>
+        {% else %}
+          <p class="muted">Tip: vul ook uurloon in voor een totale bruto schatting.</p>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    <footer class="muted">
+      <p>Disclaimer: indicatieve berekening. Controleer CAO/werkgever afspraken.</p>
+    </footer>
+  </div>
+</body>
+</html>
